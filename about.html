@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About the science · Focus Fade</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Focus Fade</a>
+    <nav><a href="index.html">Study</a><a href="about.html" aria-current="page">About the science</a></nav>
+  </header>
+
+  <main class="prose">
+    <h1>About the science</h1>
+    <p class="lead">Why a dot test can tell you when to stop studying, explained simply.</p>
+
+    <h2>Attention runs down</h2>
+    <p>When you do one task that needs steady attention for a long time, you slowly get worse at it, even if you don't feel it. Scientists call this the <b>vigilance decrement</b>. It was first studied in the 1940s with radar operators, who missed more blips on the screen the longer their shift went on. <sup><a href="#r1">[1]</a></sup></p>
+    <p>The tricky part is that people are often bad at noticing their own drop in alertness: in one sleep study, people's performance kept getting worse while their own sleepiness ratings barely changed. <sup><a href="#r2">[2]</a></sup> That's why Focus Fade measures it instead of asking how you feel.</p>
+
+    <h2>The test: the Psychomotor Vigilance Task</h2>
+    <p>The <b>Psychomotor Vigilance Task</b>, or PVT, is a simple reaction-time test used in sleep and fatigue research. <sup><a href="#r3">[3]</a></sup> A light appears at random moments, and you press a button as fast as you can. The full research version usually lasts 10 minutes; shorter versions also exist, like a 3-minute one. <sup><a href="#r4">[4]</a></sup></p>
+    <p>Focus Fade uses a short <b>60-second</b> version so it doesn't eat your study time. The dot appears after a random wait of 2 to 8 seconds, so you can't guess when it's coming.</p>
+
+    <h2>What a "lapse" is</h2>
+    <p>In PVT research, a reaction of <b>500 milliseconds (half a second) or slower</b> is usually counted as a <b>lapse</b>: a moment when your attention slipped. <sup><a href="#r5">[5]</a></sup> If you don't react within 3 seconds, Focus Fade counts it as a missed dot, which is also a lapse. Pressing before the dot appears is a <b>false start</b> ("too early").</p>
+
+    <h2>Why it compares you with yourself</h2>
+    <p>Some people are just faster than others, so there's no "correct" reaction time. Instead, your first test of each session is your <b>baseline</b>: how fast you are when you're fresh. Every later test is compared with that.</p>
+
+    <h2>How Focus Fade decides</h2>
+    <p>For each test it works out two numbers:</p>
+    <div class="rule">
+      <b>Middle time</b><span>Your reaction times sorted from fastest to slowest; the one in the middle (the median). It's used instead of the average so one very slow press doesn't spoil the whole test.</span>
+      <b>Lapses</b><span>How many dots were 500 ms or slower, or missed.</span>
+    </div>
+    <p style="margin-top:14px">Then it compares them with your baseline:</p>
+    <div class="rule">
+      <b>Take a break</b><span>15% or more slower, <i>or</i> 2 or more extra lapses.</span>
+      <b>Starting to fade</b><span>8% or more slower, <i>or</i> 1 extra lapse.</span>
+      <b>Still sharp</b><span>Anything better than that.</span>
+    </div>
+    <p style="margin-top:14px">Example: baseline middle time 300 ms with 0 lapses. Later test: 369 ms with 3 lapses. That's (369 − 300) ÷ 300 = 0.23, so <b>23% slower</b>, and <b>3 extra lapses</b>. Result: "Take a break".</p>
+    <p>These cut-offs were chosen for this project, not taken from a study. They are a starting point you could tune.</p>
+
+    <h2>How it learns your fade time</h2>
+    <p>In each session, the <b>fade point</b> is the time of the first "Take a break" result. After several sessions, Focus Fade takes the <b>median</b> of your fade points: "You usually fade after about 38 minutes". It says "usually" only once it has 3 or more sessions that faded.</p>
+    <p>It then suggests studying for about 85% of that time, rounded down to 5 minutes, so you stop <i>before</i> you fade. A 38-minute fade gives 38 × 0.85 = 32.3, so 30 minutes of study, then a 5-minute break (10 minutes if you study 45 minutes or more). Short breaks can help: in one experiment, people who took two brief breaks during a 50-minute task didn't get worse, while people with no breaks did. <sup><a href="#r6">[6]</a></sup></p>
+
+    <h2>The AI part: your personal fade curve</h2>
+    <p>Rules alone can't see a pattern across days. So Focus Fade also trains a small <b>machine-learning model</b> on all your past tests. Each test is one dot: <i>minutes into the session</i> and <i>how much slower you were than that session's baseline</i>.</p>
+    <p>The model is a "hockey stick": a flat line while you're fresh, then a line that bends upward at a <b>knee</b>, the minute you start slowing down. It tries every possible knee minute and keeps the one whose line is closest to your dots. That's called <b>least-squares fitting</b>, the same idea behind linear regression, one of the basic tools of machine learning.</p>
+    <p>Then it <b>predicts</b>: it follows the line forward to the minute it crosses the "Take a break" line (15% slower). Example with the sample data: slowing starts at about 29 minutes and reaches the break line at about 35, a few minutes <i>before</i> the student's actual fades, so it can warn early. During a session it shows a forecast like "you'll probably need a break in about 12 minutes".</p>
+    <p>It also reports a fit score (R²) from 0 to 1. If your dots show no clear slowdown (score under 0.3), it says so instead of guessing.</p>
+
+    <h2>What it can't tell you</h2>
+    <ul>
+      <li>A 60-second test has only about 10 dots, so one test can be noisy. A distraction, a bad tap or a slow phone can change the result.</li>
+      <li>Reaction speed is one sign of tiredness, not the whole picture. Your understanding of what you're studying isn't measured.</li>
+      <li>Times depend on your device. Comparing with your own baseline on the same device helps.</li>
+      <li>The rules and the AI model are simple and haven't been tested in a scientific study. The model only learns from you, so it needs a few sessions before its prediction means much.</li>
+    </ul>
+
+    <p class="notmed"><b>Not a medical tool.</b> Focus Fade can't diagnose sleep problems, attention conditions or any other health issue. If you often feel very tired or can't focus, talk to a doctor or a trusted adult.</p>
+
+    <h2 id="sources">Sources</h2>
+    <ol class="refs">
+      <li id="r1">Mackworth, N. H. (1948). The breakdown of vigilance during prolonged visual search. <i>Quarterly Journal of Experimental Psychology</i>, 1, 6–21.</li>
+      <li id="r2">Van Dongen, H. P. A., Maislin, G., Mullington, J. M., &amp; Dinges, D. F. (2003). The cumulative cost of additional wakefulness. <i>Sleep</i>, 26(2), 117–126.</li>
+      <li id="r3">Dinges, D. F., &amp; Powell, J. W. (1985). Microcomputer analyses of performance on a portable, simple visual RT task during sustained operations. <i>Behavior Research Methods, Instruments, &amp; Computers</i>, 17(6), 652–655.</li>
+      <li id="r4">Basner, M., Mollicone, D., &amp; Dinges, D. F. (2011). Validity and sensitivity of a brief psychomotor vigilance test (PVT-B) to total and partial sleep deprivation. <i>Acta Astronautica</i>, 69, 949–959.</li>
+      <li id="r5">Basner, M., &amp; Dinges, D. F. (2011). Maximizing sensitivity of the psychomotor vigilance test (PVT) to sleep loss. <i>Sleep</i>, 34(5), 581–591.</li>
+      <li id="r6">Ariga, A., &amp; Lleras, A. (2011). Brief and rare mental breaks keep you focused: Deactivation and reactivation of task goals preempt vigilance decrements. <i>Cognition</i>, 118(3), 439–443.</li>
+    </ol>
+  </main>
+
+  <footer><p>Focus Fade · <a href="index.html">Back to studying</a></p></footer>
+</body>
+</html>

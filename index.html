@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Focus Fade</title>
+  <meta name="description" content="A study timer that checks your attention with a 60-second reaction test and tells you when to take a break.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Focus Fade</a>
+    <nav><a href="index.html" aria-current="page">Study</a><a href="about.html">About the science</a></nav>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section id="home">
+      <div class="hero">
+        <div>
+          <h1>Notice when your focus fades.</h1>
+          <p class="lead">Every few minutes, a 60-second dot test checks how fast you react. Focus Fade compares it with your own start, and tells you when it's time for a break.</p>
+        </div>
+        <div class="card start">
+          <h2>Start a study session</h2>
+          <p class="label" id="everyLabel">Test me every</p>
+          <div class="seg" role="radiogroup" aria-labelledby="everyLabel" id="everyBtns">
+            <button type="button" data-min="5">5 min</button>
+            <button type="button" data-min="10" aria-checked="true">10 min</button>
+            <button type="button" data-min="15">15 min</button>
+            <button type="button" data-min="1">Demo</button>
+          </div>
+          <button class="btn big" id="startBtn" type="button">Start session</button>
+          <p class="small" id="demoNote" hidden>Demo mode tests you every minute so you can try it quickly. Demo sessions aren't used for learning your fade time.</p>
+          <p class="small">Your first test starts right away. It's your <b>baseline</b>: how fast you are when fresh.</p>
+        </div>
+      </div>
+
+      <div id="breakCard" class="card break-card" hidden>
+        <h2>Break time</h2>
+        <p class="clock" id="breakClock">5:00</p>
+        <p class="small">Stand up, drink water, look out of a window. No phone scrolling if you can help it.</p>
+        <button class="btn ghost" id="breakDone" type="button">I'm back</button>
+      </div>
+
+      <div class="card insight" id="insight"></div>
+
+      <div class="card">
+        <div class="row">
+          <h2>Your sessions</h2>
+          <button class="btn ghost small-btn" id="sampleBtn" type="button">Add sample sessions</button>
+        </div>
+        <ul class="sessions" id="sessionList"></ul>
+        <div id="pastDetail" hidden>
+          <p class="detail-title" id="pastTitle"></p>
+          <svg class="chart" id="pastChart" role="img" aria-label="Reaction times in this session"></svg>
+          <div class="legend"><span><i class="k-dot"></i>one dot</span><span><i class="k-slow"></i>lapse (500 ms+)</span><span><i class="k-miss"></i>missed</span><span><i class="k-med"></i>test's middle time</span></div>
+        </div>
+        <div class="danger">
+          <button class="btn ghost red" id="deleteBtn" type="button">Delete my data</button>
+          <div id="deleteAsk" hidden>
+            <p>Delete every session from this browser? This can't be undone.</p>
+            <button class="btn red" id="deleteYes" type="button">Yes, delete</button>
+            <button class="btn ghost" id="deleteNo" type="button">Cancel</button>
+          </div>
+          <p class="small">Saved only in this browser. Nothing is sent anywhere.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SESSION -->
+    <section id="session" hidden>
+      <div class="card now">
+        <div>
+          <p class="label">Studying for</p>
+          <p class="clock" id="elapsed">0:00</p>
+        </div>
+        <div>
+          <p class="label">Next test in</p>
+          <p class="clock soft" id="nextIn">–</p>
+        </div>
+        <div class="now-btns">
+          <button class="btn" id="testNowBtn" type="button">Test now</button>
+          <button class="btn ghost" id="endBtn" type="button">End session</button>
+        </div>
+        <div class="progress"><i id="nextBar"></i></div>
+      </div>
+
+      <div class="card due" id="dueCard" hidden>
+        <h2>Time for your 60-second test</h2>
+        <p>Finish your sentence, then take it. It only counts if you're trying your best.</p>
+        <button class="btn big" id="dueBtn" type="button">Take the test</button>
+      </div>
+
+      <div class="card result" id="resultCard" hidden>
+        <p class="label">Latest test</p>
+        <h2 id="resTitle"></h2>
+        <p id="resWhy"></p>
+        <div class="stats">
+          <div><b id="resMed">–</b><span>middle reaction</span></div>
+          <div><b id="resBase">–</b><span>baseline</span></div>
+          <div><b id="resLapses">–</b><span>lapses</span></div>
+          <div><b id="resEarly">–</b><span>too early</span></div>
+        </div>
+        <button class="btn" id="takeBreakBtn" type="button" hidden>End session and take a break</button>
+      </div>
+
+      <div class="card">
+        <h2>This session</h2>
+        <svg class="chart" id="liveChart" role="img" aria-label="Reaction times in this session"></svg>
+        <div class="legend"><span><i class="k-dot"></i>one dot</span><span><i class="k-slow"></i>lapse (500 ms+)</span><span><i class="k-miss"></i>missed</span><span><i class="k-med"></i>test's middle time</span></div>
+      </div>
+    </section>
+
+    <p class="notmed"><b>Not a medical tool.</b> Focus Fade is a study helper made for a school project. It can't diagnose anything about your health, sleep or attention. If you're worried about how tired you feel, talk to a doctor or a trusted adult.</p>
+  </main>
+
+  <!-- TEST -->
+  <div class="test" id="test" hidden>
+    <div class="test-top">
+      <span id="testLeft">60 s</span>
+      <button class="btn ghost small-btn" id="cancelTest" type="button">Cancel</button>
+    </div>
+    <div class="test-bar"><i id="testBar"></i></div>
+    <div class="pad" id="pad" tabindex="-1">
+      <div class="intro" id="testIntro">
+        <h2 id="testHead">Reaction test</h2>
+        <p>When the red dot appears, <b>tap anywhere</b> or press <b>Space</b> as fast as you can.</p>
+        <p>Don't press early. It takes 60 seconds.</p>
+        <button class="btn big" id="testGo" type="button">I'm ready</button>
+      </div>
+      <div class="dot" id="dot" hidden><span id="dotMs">0</span></div>
+      <p class="fb" id="feedback" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <footer>
+    <p>Focus Fade · made with plain HTML, CSS and JavaScript · <a href="about.html">About the science</a> · <a href="tests/test.html">Tests</a></p>
+  </footer>
+
+  <script src="js/model.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
