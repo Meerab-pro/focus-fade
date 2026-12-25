@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Focus Fade tests</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px; }
+    li { margin: 4px 0; } .pass { color: #15803d; } .fail { color: #c0262d; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <h1 id="sum">Running…</h1>
+  <ol id="out"></ol>
+  <script src="../js/model.js"></script>
+  <script src="../js/store.js"></script>
+  <script>
+  {
+    const results = [];
+    const test = (name, fn) => { try { fn(); results.push([name, true]); } catch (e) { results.push([name + " — " + e.message, false]); } };
+    const eq = (a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`got ${JSON.stringify(a)}, wanted ${JSON.stringify(b)}`); };
+    const mk = (t, rts, fs = 0) => ({ t, trials: rts.map((rt, i) => ({ s: i * 5, rt })), falseStarts: fs });
+    const fresh = mk(0, [300, 290, 310, 305, 295, 300, 320, 280]);
+
+    test("median of an odd list", () => eq(median([5, 1, 3]), 3));
+    test("median of an even list", () => eq(median([4, 1, 3, 2]), 2.5));
+    test("median of nothing is null", () => eq(median([]), null));
+    test("summary counts lapses at 500 ms and over", () => eq(summarize(mk(0, [300, 499, 500, 800])).lapses, 2));
+    test("a missed dot counts as a lapse and as 3000 ms", () => { const s = summarize(mk(0, [300, null, 310])); eq([s.lapses, s.misses, s.median], [1, 1, 310]); });
+    test("same speed is 'Still sharp'", () => eq(compare(fresh, mk(10, [300, 290, 310, 305, 295, 300, 320, 280])).level, "ok"));
+    test("10% slower is 'Starting to fade'", () => eq(compare(fresh, mk(10, [330, 319, 341, 335, 325, 330, 352, 308])).level, "warn"));
+    test("23% slower is 'Take a break' and says 23%", () => {
+      const c = compare(fresh, mk(10, [369, 357, 381, 375, 363, 369, 394, 344]));
+      eq([c.level, Math.round(c.slow * 100), c.why.includes("23% slower")], ["break", 23, true]);
+    });
+    test("2 extra lapses alone means 'Take a break'", () => eq(compare(fresh, mk(10, [300, 290, 310, 600, 295, 300, 700, 280])).level, "break"));
+    test("the reason names the extra dots", () => {
+      const c = compare(fresh, mk(10, [369, 357, 381, 600, null, 369, 700, 344]));
+      if (!/3 more dots/.test(c.why)) throw new Error(c.why);
+    });
+    test("too few dots can't be judged", () => eq(compare(fresh, mk(10, [400, 500])).level, "unknown"));
+    test("faster than baseline reads as faster", () => { const c = compare(fresh, mk(10, [270, 260, 280, 275, 265, 270, 288, 252])); eq([c.level, /faster/.test(c.why)], ["ok", true]); });
+    test("fade point is the first 'Take a break' test", () => eq(fadePoint({ tests: [fresh, mk(10, [305, 300, 310, 300, 300, 300, 300, 300]), mk(20, [420, 400, 410, 600, 700, 420, 400, 390]), mk(30, [900, 900, 900, 900])] }), 20));
+    test("no fade gives null", () => eq(fadePoint({ tests: [fresh, mk(10, [300, 300, 300, 300])] }), null));
+    test("rhythm: 38 min fade -> 30 min study, 5 min break", () => eq(rhythmFor(38), { study: 30, rest: 5 }));
+    test("rhythm: 60 min fade -> 50 min study, 10 min break", () => eq(rhythmFor(60), { study: 50, rest: 10 }));
+    test("rhythm never goes below 10 minutes", () => eq(rhythmFor(8).study, 10));
+    test("learn: typical fade is the median of fade points", () => {
+      const fadeAt = m => ({ end: 1, tests: [fresh, mk(m, [500, 600, 700, 800, 900])] });
+      const L = learn([fadeAt(30), fadeAt(40), fadeAt(38), { end: 1, tests: [fresh, fresh] }]);
+      eq([L.typical, L.faded, L.sessions, L.sure], [38, 3, 4, true]);
+    });
+    test("learn: needs 3 fades before it's sure", () => eq(learn([{ end: 1, tests: [fresh, mk(30, [900, 900, 900, 900])] }]).sure, false));
+    test("learn: unfinished sessions are ignored", () => eq(learn([{ end: null, tests: [fresh, mk(30, [900, 900, 900, 900])] }]).sessions, 0));
+    test("learn: 1-minute demo sessions are left out", () => eq(learn([{ end: 1, interval: 1, tests: [fresh, mk(2, [900, 900, 900, 900])] }]).sessions, 0));
+    test("sample sessions fade at 36, 42, 38 and one never fades", () => eq(makeSamples().map(fadePoint), [36, 42, 38, null]));
+    test("sample data teaches 'about 38 minutes'", () => eq(learn(makeSamples()).typical, 38));
+    // ---- AI fade curve ----
+    const sess = (id, pts) => ({ id, end: 1, interval: 10, tests: [fresh, ...pts.map(([t, f]) => mk(t, [300, 290, 310, 305, 295, 300, 320, 280].map(v => Math.round(v * (1 + f)))))] });
+    const fading = [sess("a", [[10, 0], [20, 0.01], [30, 0.02], [40, 0.12], [50, 0.24]]), sess("b", [[10, 0.01], [20, 0], [30, 0.01], [40, 0.11], [50, 0.25]])];
+    test("AI: finds the knee where you start slowing (about 30 min)", () => { const c = fitFadeCurve(fading); if (!c.trend || Math.abs(c.knee - 31) > 3) throw new Error("knee " + c.knee); });
+    test("AI: predicts the minute you reach the break line (about 42 min)", () => { const c = fitFadeCurve(fading); if (Math.abs(c.predicted - 42) > 3) throw new Error("predicted " + c.predicted); });
+    test("AI: flat data means no fade pattern", () => { const c = fitFadeCurve([sess("a", [[10, 0], [20, 0.01], [30, 0], [40, 0.01]]), sess("b", [[10, 0.01], [20, 0], [30, 0.01], [40, 0]])]); eq(c.trend, false); });
+    test("AI: needs at least 2 sessions to learn", () => eq(fitFadeCurve([fading[0]]), null));
+    test("AI: demo sessions are not used", () => eq(fitFadeCurve(fading.map(s => ({ ...s, interval: 1 }))), null));
+    test("AI: forecast counts down to the predicted fade", () => eq(forecast({ trend: true, predicted: 42 }, 30), 12));
+    test("AI: sample data gives a prediction between 30 and 45 minutes", () => { const c = learn(makeSamples()).curve; if (!c || !c.trend || c.predicted < 30 || c.predicted > 45) throw new Error(JSON.stringify(c && { k: c.knee, p: c.predicted })); });
+
+    const pass = results.filter(r => r[1]).length;
+    document.getElementById("sum").textContent = `${pass}/${results.length} passed`;
+    document.title = `${pass}/${results.length} passed`;
+    document.getElementById("out").innerHTML = results.map(([n, ok]) => `<li class="${ok ? "pass" : "fail"}">${ok ? "✓" : "✗"} ${n.replace(/</g, "&lt;")}</li>`).join("");
+  }
+  </script>
+</body>
+</html>
