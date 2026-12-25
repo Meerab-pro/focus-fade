@@ -9,7 +9,7 @@
 </head>
 <body>
   <header class="bar">
-    <a class="brand" href="index.html"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Focus Fade</a>
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>Focus Fade</a>
     <nav><a href="index.html" aria-current="page">Study</a><a href="about.html">About the science</a></nav>
   </header>
 
@@ -17,23 +17,30 @@
     <!-- HOME -->
     <section id="home">
       <div class="hero">
-        <div>
-          <h1>Notice when your focus fades.</h1>
-          <p class="lead">Every few minutes, a 60-second dot test checks how fast you react. Focus Fade compares it with your own start, and tells you when it's time for a break.</p>
+        <p class="eyebrow">A study timer that knows your brain</p>
+        <h1>Know when your<br><span class="grad">focus fades.</span></h1>
+        <p class="lead">A 60-second dot test every few minutes. An AI that learns your pattern. A nudge to take a break before you waste hours.</p>
+        <div class="orb" aria-hidden="true"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><span class="core"></span></div>
+      </div>
+
+      <div class="steps">
+        <div class="step"><span class="num">1</span><h3>Study</h3><p>Start a session and get to work.</p></div>
+        <div class="step"><span class="num">2</span><h3>Tap the dot</h3><p>Every 10 minutes, a quick 60-second reaction test.</p></div>
+        <div class="step"><span class="num">3</span><h3>Know when to stop</h3><p>Slower than your start? It tells you to take a break.</p></div>
+      </div>
+
+      <div class="card start" id="startCard">
+        <h2>Start a study session</h2>
+        <p class="label" id="everyLabel">Test me every</p>
+        <div class="seg" role="radiogroup" aria-labelledby="everyLabel" id="everyBtns">
+          <button type="button" data-min="5">5 min</button>
+          <button type="button" data-min="10" aria-checked="true">10 min</button>
+          <button type="button" data-min="15">15 min</button>
+          <button type="button" data-min="1">Demo</button>
         </div>
-        <div class="card start">
-          <h2>Start a study session</h2>
-          <p class="label" id="everyLabel">Test me every</p>
-          <div class="seg" role="radiogroup" aria-labelledby="everyLabel" id="everyBtns">
-            <button type="button" data-min="5">5 min</button>
-            <button type="button" data-min="10" aria-checked="true">10 min</button>
-            <button type="button" data-min="15">15 min</button>
-            <button type="button" data-min="1">Demo</button>
-          </div>
-          <button class="btn big" id="startBtn" type="button">Start session</button>
-          <p class="small" id="demoNote" hidden>Demo mode tests you every minute so you can try it quickly. Demo sessions aren't used for learning your fade time.</p>
-          <p class="small">Your first test starts right away. It's your <b>baseline</b>: how fast you are when fresh.</p>
-        </div>
+        <button class="btn big" id="startBtn" type="button">Start session</button>
+        <p class="small" id="demoNote" hidden>Demo mode tests you every minute so you can try it quickly. Demo sessions aren't used for learning your fade time.</p>
+        <p class="small">Your first test starts right away. It's your <b>baseline</b>: how fast you are when fresh.</p>
       </div>
 
       <div id="breakCard" class="card break-card" hidden>
